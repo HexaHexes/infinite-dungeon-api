@@ -176,6 +176,7 @@ publishing {
         register('mavenJava', MavenPublication) {
             from components.java
             artifactId = mod_id
+            version = "${loader}-${mc}-${property('mod_version')}"
             pom {
                 name = mod_name
                 description = mod_description
