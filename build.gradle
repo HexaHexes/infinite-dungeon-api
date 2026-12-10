@@ -7,6 +7,9 @@ plugins {
     id 'com.diffplug.spotless' version '8.10.4'
 }
 
+def loader = property('loader_id')
+def mc = property('minecraft_version')
+
 version = mod_version
 group = mod_group_id
 
@@ -14,7 +17,7 @@ base {
     // The loader-line jar name (agents/AGENTS.md): the jar is
     // <mod_id>-neoforge-<mc_version>-<version>.jar, and release.yml derives
     // the same line from gradle.properties for the release tag.
-    archivesName = mod_id + '-neoforge-' + minecraft_version
+    archivesName = "${property('mod_id')}-${loader}-${mc}"
 }
 
 java {
@@ -79,10 +82,14 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
             mod_version            : mod_version,
             mod_authors            : mod_authors,
             mod_description        : mod_description,
+            pack_format            : pack_format,
     ]
     inputs.properties replaceProperties
     expand replaceProperties
-    from 'src/main/templates'
+    from rootProject.file("src/main/templates/${loader}")
+    from(rootProject.file('src/main/templates')) {
+        include 'pack.mcmeta'
+    }
     into layout.buildDirectory.dir('generated/sources/modMetadata')
 }
 // Feed the generated metadata in as a resource dir; passing the task provider
@@ -242,7 +249,7 @@ tasks.matching { it.name == 'runGameTestServer' }.configureEach {
 spotbugs {
     effort = com.github.spotbugs.snom.Effort.MAX
     // Shared EI_EXPOSE_REP/EI_EXPOSE_REP2 exclusions; scope rule in the file.
-    excludeFilter = file('config/spotbugs-exclude.xml')
+    excludeFilter = rootProject.file('config/spotbugs-exclude.xml')
 }
 
 spotbugsTest {
@@ -259,7 +266,7 @@ spotbugsMain {
 
 checkstyle {
     toolVersion = '10.21.0'
-    configFile = file('config/checkstyle/checkstyle.xml')
+    configFile = rootProject.file('config/checkstyle/checkstyle.xml')
     maxWarnings = 0
 }
 
